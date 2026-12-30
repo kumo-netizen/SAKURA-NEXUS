@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SAKURA NEXUS — 個人生活管理系統 · SAKURA NEBULA Precision</title>
-<meta name="description" content="SAKURA NEBULA 精密版：個人資金管理、收支記帳、預購管理、機車保養履歷、月份查詢。V0.16.1。">
+<meta name="description" content="SAKURA NEBULA 精密版：個人資金管理、收支記帳、預購管理、機車保養履歷、月份查詢。V0.16.2。">
 <meta name="theme-color" content="#14131c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=0162">
 </head>
 <body class="locked" data-theme="dark">
 <div id="gate">
@@ -38,7 +38,7 @@
     <span class="brand-text"><strong>SAKURA NEXUS</strong><small>個人生活管理系統</small></span>
   </a>
   <div class="top-actions">
-    <span class="sys-tag">SAKURA NEBULA · V0.16.1</span>
+    <span class="sys-tag">SAKURA NEBULA · V0.16.2</span>
     <button id="hideBtn" class="icon-btn" type="button" aria-label="隱藏金額" aria-pressed="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="eyeOn"><path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/><circle cx="12" cy="12" r="3.2"/></g><path class="eyeOff" d="M3 3L21 21M9.6 5.3Q17 3.6 22 12Q21 14 19 15.8M6 6.9Q3.8 8.8 2 12Q8 22 16.8 17.7M9.7 9.7A3.25 3.25 0 0 0 14.3 14.3"/></svg></button>
     <a class="icon-btn link" href="#settings" aria-label="系統設定"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19.64,9.30 20.37,10.04 22.37,10.33 22.37,13.67 20.37,13.96 19.64,14.70 19.31,15.49 19.31,16.53 20.51,18.15 18.15,20.51 16.53,19.31 15.49,19.31 14.70,19.64 13.96,20.37 13.67,22.37 10.33,22.37 10.04,20.37 9.30,19.64 8.51,19.31 7.47,19.31 5.85,20.51 3.49,18.15 4.69,16.53 4.69,15.49 4.36,14.70 3.63,13.96 1.63,13.67 1.63,10.33 3.63,10.04 4.36,9.30 4.69,8.51 4.69,7.47 3.49,5.85 5.85,3.49 7.47,4.69 8.51,4.69 9.30,4.36 10.04,3.63 10.33,1.63 13.67,1.63 13.96,3.63 14.70,4.36 15.49,4.69 16.53,4.69 18.15,3.49 20.51,5.85 19.31,7.47 19.31,8.51"/><circle cx="12" cy="12" r="3.5"/></svg></a>
   </div>
@@ -54,7 +54,7 @@
       <div class="gearHead"><p class="core-label">預估可自由使用額度 <span class="demo-tag">正式模式</span></p></div>
       <div class="core-num-row"><div class="core-num" id="coreNum" data-amount="0" role="img" aria-label="預估可自由使用額度 0 元"></div><span class="core-num-hidden" aria-hidden="true">••••</span><span class="currency">TWD</span><a class="editGear" href="#finance" aria-label="設定自由額度的計算項目" title="設定自由額度的計算項目"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19.64,9.30 20.37,10.04 22.37,10.33 22.37,13.67 20.37,13.96 19.64,14.70 19.31,15.49 19.31,16.53 20.51,18.15 18.15,20.51 16.53,19.31 15.49,19.31 14.70,19.64 13.96,20.37 13.67,22.37 10.33,22.37 10.04,20.37 9.30,19.64 8.51,19.31 7.47,19.31 5.85,20.51 3.49,18.15 4.69,16.53 4.69,15.49 4.36,14.70 3.63,13.96 1.63,13.67 1.63,10.33 3.63,10.04 4.36,9.30 4.69,8.51 4.69,7.47 3.49,5.85 5.85,3.49 7.47,4.69 8.51,4.69 9.30,4.36 10.04,3.63 10.33,1.63 13.67,1.63 13.96,3.63 14.70,4.36 15.49,4.69 16.53,4.69 18.15,3.49 20.51,5.85 19.31,7.47 19.31,8.51"/><circle cx="12" cy="12" r="3.5"/></svg></a></div>
       <div class="step-ruler" aria-hidden="true">
-        <svg class="step-line" viewBox="0 0 600 12" preserveAspectRatio="none"><defs><linearGradient id="stepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E3A6D1"/><stop offset=".55" stop-color="#B9A9E4"/><stop offset="1" stop-color="#A9D3F2"/></linearGradient></defs><path d="M0 2 H210 L230 10 H600" fill="none" stroke="url(#stepGrad)" stroke-width="2"/></svg>
+        <svg class="step-line" viewBox="0 0 600 12" preserveAspectRatio="none"><path d="M0 2 H210 L230 10 H600" fill="none" stroke="url(#stepGrad)" stroke-width="2"/></svg>
         <svg class="ruler" viewBox="0 0 600 22" preserveAspectRatio="none"><g stroke="#B9A9E4" stroke-width="1.5"><path d="M2 0v14M32 0v7M62 0v7M92 0v7M122 0v14M152 0v7M182 0v7M212 0v7M242 0v14M272 0v7M302 0v7M332 0v7M362 0v14M392 0v7M422 0v7M452 0v7M482 0v14M512 0v7M542 0v7M572 0v7M598 0v14"/></g></svg>
       </div>
       <div class="alloc" aria-label="資金分配比例">
@@ -357,7 +357,7 @@
 
   <!-- 工具 -->
   <section id="view-tools" class="view" hidden>
-    <div class="page-head"><span class="sec-label">REF / MONTH INDEX</span><h1>月份英文查詢</h1><p>支援中文、英文、數字及縮寫搜尋。點擊月份卡片查看完整英文及複製選項。</p></div>
+    <div class="page-head"><span class="sec-label">REF / MONTH INDEX</span><h1>月份英文查詢</h1></div>
     <div class="search-row"><input id="monthSearch" type="search" placeholder="搜尋月份、英文或縮寫" aria-label="搜尋月份"></div>
     <div id="monthGrid" class="month-grid"></div>
     <p id="monthEmpty" class="empty" hidden>沒有符合的月份。</p>
@@ -429,7 +429,7 @@
       <div id="restoreSummaryText"></div>
       <div class="set-row"><div><b>確認還原</b><small>可先取消，資料不會變更</small></div><span><button id="restoreConfirmBtn" class="btn primary" type="button">確認還原</button> <button id="restoreCancelBtn" class="btn" type="button">取消</button></span></div>
     </div></details><details class="fold prefs"><summary>離線與版本</summary>
-<div class="panel settings">      <div class="set-row"><div><b>離線功能</b><small id="offlineInfo" role="status">檢查中</small></div><button type="button" class="btn" id="offlineRetry">重試</button></div><div class="set-row"><div><b>版本資訊</b><small>SAKURA NEBULA — Precision Edition · V0.16.1</small></div><span class="badge">V0.16.1</span></div></div></details>  </section>
+<div class="panel settings">      <div class="set-row"><div><b>離線功能</b><small id="offlineInfo" role="status">檢查中</small></div><button type="button" class="btn" id="offlineRetry">重試</button></div><div class="set-row"><div><b>版本資訊</b><small>SAKURA NEBULA — Precision Edition · V0.16.2</small></div><span class="badge">V0.16.2</span></div></div></details>  </section>
 <section class="view" id="view-quick" hidden>
 <a class="back" href="#settings">‹ 系統設定</a>
 <div class="page-head"><span class="sec-label">HOME / SHORTCUTS</span><h1>首頁快捷欄</h1></div>
@@ -457,9 +457,9 @@
 <a href="#preorder" data-nav="preorder"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10"/></svg>預購</a>
 <a href="#more" data-nav="more"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg>更多</a>
 </nav>
-<!-- V0.16.1 分層載入：傳統 <script> 依序載入（非 ES 模組），以便 file:// 與 SW 離線使用。
+<!-- V0.16.2 分層載入：傳統 <script> 依序載入（非 ES 模組），以便 file:// 與 SW 離線使用。
      順序：資料層 → 領域純函式 → 呈現字形 → 瀏覽器層。後載入者使用先載入者的全域函式。 -->
-<script src="storage.js?v=0161"></script>
+<script src="storage.js?v=0162"></script>
 <script src="dates.js"></script>
 <script src="months.js"></script>
 <script src="copy.js"></script>
@@ -470,7 +470,7 @@
 <script src="preorder.js"></script>
 <script src="maintenance.js"></script>
 <script src="forecast.js"></script>
-<script src="digits.js"></script>
+<script src="digits.js?v=0162"></script>
 <script src="vault.js?v=0161"></script>
 <script src="app.js"></script>
 </body>

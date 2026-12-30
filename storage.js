@@ -1,4 +1,4 @@
-/* PERSONAL SYSTEM V0.16.1 — storage.js — 版本化資料層
+/* PERSONAL SYSTEM V0.16.2 — js/storage.js — 版本化資料層
    V0.6.20 app.js 純邏輯層中與資料有關的部分，逐字搬移；唯一改動為版本字串與
    normalizeLegacy 自瀏覽器層移入。V0.7.0 新增 vehicles 集合與保養新欄位
    （vehicleId／nextDate／nextKm／linkedTxId），皆為選填：V0.6.20 舊快照／備份
@@ -11,29 +11,29 @@
    V0.10.0 新增 reserves 集合（預留，選填）與交易 reserveId 欄位（選填，向下相容）；
    固定支出改為期數模型（cycle／dueDay／dueMonth／dueDate／startDate／endDate／
    enabled／occurrences），舊版項目（due 自由文字＋paid 布林）仍驗證通過，
-   由 fixed.js 的 normalizeFixedItem 升級（UI 啟動時經 tryCommit 寫回）。
+   由 js/domain/fixed.js 的 normalizeFixedItem 升級（UI 啟動時經 tryCommit 寫回）。
    V0.12.0 新增 categories 集合（交易分類，選填）與預設分類種子；V0.11.0
    舊快照／備份缺少 categories 時仍驗證通過（向下相容），UI 啟動時補齊預設分類。
    V0.13.0 新增備份還原單一路徑 restoreFromBackup／undoRestore（先驗證、再保存
    還原前快照、再經 tryCommit 提交；任一步失敗皆保留原資料）、備份嚴格驗證
-   （migratedIds 型別檢查；未知頂層鍵由 backup.js 警告並於
+   （migratedIds 型別檢查；未知頂層鍵由 js/domain/backup.js 警告並於
    snapshotFromBackup 捨棄，不進入快照）、snapshotFromBackup 深層複製
    （還原後快照與備份物件不再共享參照）。
    UI 絕不直接寫 localStorage：所有寫入皆經
    tryCommit（先驗證再寫入，失敗保留舊快照）。資料鍵維持 sakura-nexus.*，
-   schemaVersion 維持 1；可見版本／備份檔名／快取名稱為 V0.16.1。
+   schemaVersion 維持 1；可見版本／備份檔名／快取名稱為 V0.16.2。
    載入方式：傳統 <script> 依序載入（見 index.html 與 README），不使用 ES 模組，
    以便 file:// 與 Service Worker 離線使用；Node 測試時經 module.exports 匯出。 */
 
 const SCHEMA_VERSION = 1;
-const APP_VERSION = 'V0.16.1';
+const APP_VERSION = 'V0.16.2';
 const MODE_KEY = 'sakura-nexus.mode';
 const SNAPSHOT_KEY_PREFIX = 'sakura-nexus.'; // sakura-nexus.demo / sakura-nexus.live
 const LEGACY_KEYS = ['ps_tx_v02', 'ps_fixed_v02', 'ps_po_v0611', 'ps_mt_v0611', 'ps_po_v02', 'ps_mt_v02'];
 const BACKUP_KEY_PREFIX = 'sakura-nexus.backup_';
 const PRERESTORE_KEY_PREFIX = 'sakura-nexus.prerestore_';
 /* V0.13.0：備份檔已知頂層鍵。未知鍵不進入快照（snapshotFromBackup 只取已知
-   欄位重建；backup.js 的 inspectBackup 會對未知鍵發出警告）。 */
+   欄位重建；js/domain/backup.js 的 inspectBackup 會對未知鍵發出警告）。 */
 const BACKUP_TOP_LEVEL_KEYS = ['schemaVersion', 'appVersion', 'mode', 'exportedAt', 'transactions', 'accounts', 'fixed', 'reserves', 'preorders', 'maintenance', 'vehicles', 'categories', 'settings', 'migratedIds'];
 
 function snapshotKey(mode) { return SNAPSHOT_KEY_PREFIX + mode; }
@@ -96,7 +96,7 @@ function blankSnapshot(mode) {
   };
 }
 
-/* V0.12.0：預設分類種子（與 categories.js 的 DEFAULT_CATEGORIES
+/* V0.12.0：預設分類種子（與 js/domain/categories.js 的 DEFAULT_CATEGORIES
    為同一份清單的副本，兩處須同步維護，一致性由 tests/test-l.js 驗證）。
    資料層先於領域層載入，故此處以字面常數保存，不引用領域模組。 */
 const DEFAULT_CATEGORIES_SEED = [
@@ -139,7 +139,7 @@ function validateTxItem(t) {
   if (!isNonEmptyString(t.category)) return '交易缺少分類';
   if (typeof t.note !== 'string') return '交易備註必須是字串';
   /* V0.9.0：account／toAccount／source 皆為選填（舊交易缺少時仍有效，視為空字串）；
-     有值時檢查型別與來源連結安全規則（與 finance.js 的
+     有值時檢查型別與來源連結安全規則（與 js/domain/finance.js 的
      validateTransactionRecord／isValidTxSource 一致，兩處須同步維護）。
      V0.10.0：reserveId 亦為選填（舊交易缺少時仍有效，視為空字串）；有值時須為字串，
      存在性由 validateCollections 對照 reserves 集合檢查。 */
@@ -158,7 +158,7 @@ function validateTxItem(t) {
   }
   return null;
 }
-/* V0.9.0：交易來源連結驗證（與 finance.js 的 isValidTxSource 規則一致）。 */
+/* V0.9.0：交易來源連結驗證（與 js/domain/finance.js 的 isValidTxSource 規則一致）。 */
 function isValidTxSource(v) {
   if (typeof v !== 'string') return false;
   if (v === '' || v === '—') return true;
@@ -167,7 +167,7 @@ function isValidTxSource(v) {
   if (m) return v.indexOf('http://') === 0 || v.indexOf('https://') === 0;
   return true;
 }
-/* V0.9.0：帳戶項目驗證（規則與 finance.js 的 validateAccountRecord 一致，兩處須同步維護）。 */
+/* V0.9.0：帳戶項目驗證（規則與 js/domain/finance.js 的 validateAccountRecord 一致，兩處須同步維護）。 */
 function validateAccountItem(a) {
   if (!isPlainObject(a)) return '帳戶項目不是物件';
   if (!isNonEmptyString(a.id)) return '帳戶缺少 ID';
@@ -177,7 +177,7 @@ function validateAccountItem(a) {
   if (a.active !== undefined && typeof a.active !== 'boolean') return '帳戶啟用狀態必須是布林值';
   return null;
 }
-/* V0.10.0：固定支出期數快照驗證（與 fixed.js 的
+/* V0.10.0：固定支出期數快照驗證（與 js/domain/fixed.js 的
    validateFixedOccurrence 規則一致，兩處須同步維護）。 */
 function validateFixedOccurrence(o) {
   if (!isPlainObject(o)) return '期數不是物件';
@@ -189,7 +189,7 @@ function validateFixedOccurrence(o) {
   if (o.linkedTxId !== undefined && o.linkedTxId !== null && typeof o.linkedTxId !== 'string') return '期數連結記帳 ID 必須是字串或空值';
   return null;
 }
-/* V0.10.0：固定支出項目驗證（與 fixed.js 的 validateFixedRecord
+/* V0.10.0：固定支出項目驗證（與 js/domain/fixed.js 的 validateFixedRecord
    規則一致，兩處須同步維護）。新版項目（cycle 存在）嚴格驗證；舊版項目
    （無 cycle、due 自由文字＋paid 布林）仍視為合法舊資料，由領域層升級。 */
 function validateFixedItem(f) {
@@ -229,7 +229,7 @@ function validateFixedItem(f) {
   }
   return null;
 }
-/* V0.10.0：預留項目驗證（規則與 finance.js 的 validateReserveRecord
+/* V0.10.0：預留項目驗證（規則與 js/domain/finance.js 的 validateReserveRecord
    一致，兩處須同步維護）。 */
 function validateReserveItem(r) {
   if (!isPlainObject(r)) return '預留項目不是物件';
@@ -241,7 +241,7 @@ function validateReserveItem(r) {
   if (r.enabled !== undefined && typeof r.enabled !== 'boolean') return '預留啟用狀態必須是布林值';
   return null;
 }
-/* V0.8.0：預購付款／退款事件驗證（與 preorder.js 的
+/* V0.8.0：預購付款／退款事件驗證（與 js/domain/preorder.js 的
    validatePaymentEvent／validateRefundEvent 規則一致，兩處須同步維護）。 */
 function validatePoPaymentEvent(ev) {
   if (!isPlainObject(ev)) return '付款事件不是物件';
@@ -285,7 +285,7 @@ function validatePoItem(p) {
   if (!isValidDateOrEmpty(p.due)) return '預購尾款期限格式錯誤';
   if (!isValidPoLink(p.link)) return '預購連結必須是安全文字或 http/https 連結';
   /* V0.8.0：幣別測試版僅 TWD（舊紀錄缺少時仍有效）；物流狀態為列舉值，
-     舊別名「尚未出貨」視為「未出貨」。規則與 preorder.js 的
+     舊別名「尚未出貨」視為「未出貨」。規則與 js/domain/preorder.js 的
      validatePreorderRecord 一致，兩處須同步維護。 */
   if (p.currency !== undefined && p.currency !== 'TWD') return '預購幣別測試版僅支援 TWD';
   var shipNorm = p.ship === '尚未出貨' ? '未出貨' : p.ship;
@@ -323,7 +323,7 @@ function validatePoItem(p) {
   }
   return null;
 }
-/* V0.12.0：分類項目驗證（規則與 categories.js 的
+/* V0.12.0：分類項目驗證（規則與 js/domain/categories.js 的
    validateCategoryRecord 一致，兩處須同步維護）。 */
 function validateCategoryItem(c) {
   if (!isPlainObject(c)) return '分類項目不是物件';
@@ -345,7 +345,7 @@ function validateMtItem(m) {
   for (const k of ['cat', 'next', 'status', 'shop', 'part', 'note']) if (typeof m[k] !== 'string') return '維修欄位 ' + k + ' 必須是字串';
   if (['定期保養', '維修', '檢查', '其他'].indexOf(m.cat) === -1) return '維修類別不在允許的列舉值內';
   /* V0.7.0 新欄位皆為選填（舊紀錄缺少時仍有效）；有值時才檢查型別。
-     規則與 maintenance.js 的 validateMaintenanceRecord 一致，兩處須同步維護。 */
+     規則與 js/domain/maintenance.js 的 validateMaintenanceRecord 一致，兩處須同步維護。 */
   if (m.vehicleId !== undefined && typeof m.vehicleId !== 'string') return '維修 vehicleId 必須是字串';
   if (m.nextDate !== undefined && m.nextDate !== '' && !isValidDateStr(m.nextDate)) return '維修下次日期格式錯誤';
   if (m.nextKm !== undefined && m.nextKm !== null && (!isFiniteNum(m.nextKm) || m.nextKm < 0)) return '維修下次里程必須是非負有限數字或空值';

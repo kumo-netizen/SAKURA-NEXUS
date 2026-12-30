@@ -4,7 +4,7 @@
    其輸出由 ui/app.js 經 innerHTML 寫入（僅此處的靜態 SVG 允許 innerHTML）。 */
 
 const DIGITS = {
-  '0': '<rect width="24" height="50" rx="5" fill="url(#mNumGrad)"/><rect x="6" y="6" width="12" height="38" rx="3" style="fill:var(--card)"/>',
+  '0': '<path fill="url(#mNumGrad)" fill-rule="evenodd" d="M5 0 H19 Q24 0 24 5 V45 Q24 50 19 50 H5 Q0 50 0 45 V5 Q0 0 5 0 Z M9 6 H15 Q18 6 18 9 V41 Q18 44 15 44 H9 Q6 44 6 41 V9 Q6 6 9 6 Z"/>',
   '1': '<path d="M12 10 L18 3 V47" fill="none" stroke="url(#mNumGrad)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>',
   '2': '<path d="M3 12 V9 Q3 3 9 3 H15 Q21 3 21 9 V19 L3 40 V47 H21" fill="none" stroke="url(#mNumGrad)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>',
   '3': '<path d="M3 3 H15 Q21 3 21 9 V19 Q21 25 15 25 H9 M15 25 Q21 25 21 31 V41 Q21 47 15 47 H3" fill="none" stroke="url(#mNumGrad)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>',
