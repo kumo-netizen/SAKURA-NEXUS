@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAKURA NEXUS — 個人生活管理系統 · SAKURA NEBULA Precision</title>
+<meta name="description" content="SAKURA NEBULA 精密版：個人資金管理、收支記帳、預購管理、機車保養履歷、月份查詢。V0.16.0。">
+<meta name="theme-color" content="#14131c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="locked" data-theme="dark">
+<div id="gate">
+<div class="gateWrap">
+<img src="icon-192.png" alt="" width="56" height="56">
+<div class="sec-label">SAKURA NEXUS　/　PRIVATE</div>
+<h1 id="gateTitle">檢查加密帳本</h1>
+<p class="navHelp" id="gateHelp"></p>
+<form id="gateForm" class="panel form" hidden>
+<label class="trustRow" id="useRecoveryRow" hidden><input type="checkbox" id="useRecovery">忘記密碼，使用個人復原碼</label>
+<label class="field" id="codeRow" hidden><span id="codeLabel">換機碼</span><input type="password" id="codeValue" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<label class="field"><span id="masterLabel">主密碼</span><input id="master" type="password" required autocomplete="new-password"></label>
+<label class="field" id="repeatRow"><span>再次輸入</span><input type="password" id="repeat" autocomplete="new-password"></label>
+<label class="trustRow"><input id="trust" type="checkbox">信任此瀏覽器，自動解鎖</label>
+<small>僅在私人裝置開啟。能使用這個瀏覽器的人也能查看帳本及重設密碼。</small>
+<button class="btn primary block" id="gateSubmit">開啟</button>
+<details id="firstRestore"><summary>換機還原</summary><p class="navHelp">選擇換機檔或加密備份，依上方提示輸入。</p><input id="firstFile" type="file" accept=".json,application/json"></details>
+</form>
+<small id="noRecovery" hidden>忘記密碼？請從仍受信任的裝置重設。沒有信任裝置或預先建立的復原碼，就無法解鎖。</small>
+<p id="gateMsg" role="alert"></p>
+</div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="stepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E3A6D1"/><stop offset=".55" stop-color="#B9A9E4"/><stop offset="1" stop-color="#A9D3F2"/></linearGradient><linearGradient id="mNumGrad" x1="0" y1="0" x2="0.45" y2="1"><stop offset="0" stop-color="#E2D8FA"/><stop offset="1" stop-color="#A28BD5"/></linearGradient><linearGradient id="cNumGrad" x1="0" y1="0" x2="0.45" y2="1"><stop offset="0" stop-color="#F4D4E9"/><stop offset="1" stop-color="#D28CB9"/></linearGradient></defs></svg>
+<header class="topbar">
+  <a class="brand" href="#home">
+    <span class="logo" aria-hidden="true"><img src="icon-192.png" width="40" height="40" alt=""></span>
+    <span class="brand-text"><strong>SAKURA NEXUS</strong><small>個人生活管理系統</small></span>
+  </a>
+  <div class="top-actions">
+    <span class="sys-tag">SAKURA NEBULA · V0.16.0</span>
+    <button id="hideBtn" class="icon-btn" type="button" aria-label="隱藏金額" aria-pressed="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="eyeOn"><path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/><circle cx="12" cy="12" r="3.2"/></g><path class="eyeOff" d="M3 3L21 21M9.6 5.3Q17 3.6 22 12Q21 14 19 15.8M6 6.9Q3.8 8.8 2 12Q8 22 16.8 17.7M9.7 9.7A3.25 3.25 0 0 0 14.3 14.3"/></svg></button>
+    <a class="icon-btn link" href="#settings" aria-label="系統設定"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19.64,9.30 20.37,10.04 22.37,10.33 22.37,13.67 20.37,13.96 19.64,14.70 19.31,15.49 19.31,16.53 20.51,18.15 18.15,20.51 16.53,19.31 15.49,19.31 14.70,19.64 13.96,20.37 13.67,22.37 10.33,22.37 10.04,20.37 9.30,19.64 8.51,19.31 7.47,19.31 5.85,20.51 3.49,18.15 4.69,16.53 4.69,15.49 4.36,14.70 3.63,13.96 1.63,13.67 1.63,10.33 3.63,10.04 4.36,9.30 4.69,8.51 4.69,7.47 3.49,5.85 5.85,3.49 7.47,4.69 8.51,4.69 9.30,4.36 10.04,3.63 10.33,1.63 13.67,1.63 13.96,3.63 14.70,4.36 15.49,4.69 16.53,4.69 18.15,3.49 20.51,5.85 19.31,7.47 19.31,8.51"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+  </div>
+</header>
+<button hidden class="btn" id="backupDue">建議備份帳本　›</button><div id="toast" class="toast" role="status" hidden></div>
+
+<main id="app">
+  <!-- 首頁 -->
+  <section id="view-home" class="view">
+    <div class="core-card">
+      <div class="corner tl" aria-hidden="true"></div><div class="corner tr" aria-hidden="true"></div><div class="corner bl" aria-hidden="true"></div><div class="corner br" aria-hidden="true"></div>
+      <div class="card-top"><span class="sec-label">01 / FINANCIAL OVERVIEW</span><span class="ref">FIN / 001</span></div>
+      <div class="gearHead"><p class="core-label">預估可自由使用額度 <span class="demo-tag">正式模式</span></p></div>
+      <div class="core-num-row"><div class="core-num" id="coreNum" data-amount="0" role="img" aria-label="預估可自由使用額度 0 元"></div><span class="core-num-hidden" aria-hidden="true">••••</span><span class="currency">TWD</span><a class="editGear" href="#finance" aria-label="設定自由額度的計算項目" title="設定自由額度的計算項目"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19.64,9.30 20.37,10.04 22.37,10.33 22.37,13.67 20.37,13.96 19.64,14.70 19.31,15.49 19.31,16.53 20.51,18.15 18.15,20.51 16.53,19.31 15.49,19.31 14.70,19.64 13.96,20.37 13.67,22.37 10.33,22.37 10.04,20.37 9.30,19.64 8.51,19.31 7.47,19.31 5.85,20.51 3.49,18.15 4.69,16.53 4.69,15.49 4.36,14.70 3.63,13.96 1.63,13.67 1.63,10.33 3.63,10.04 4.36,9.30 4.69,8.51 4.69,7.47 3.49,5.85 5.85,3.49 7.47,4.69 8.51,4.69 9.30,4.36 10.04,3.63 10.33,1.63 13.67,1.63 13.96,3.63 14.70,4.36 15.49,4.69 16.53,4.69 18.15,3.49 20.51,5.85 19.31,7.47 19.31,8.51"/><circle cx="12" cy="12" r="3.5"/></svg></a></div>
+      <div class="step-ruler" aria-hidden="true">
+        <svg class="step-line" viewBox="0 0 600 12" preserveAspectRatio="none"><defs><linearGradient id="stepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E3A6D1"/><stop offset=".55" stop-color="#B9A9E4"/><stop offset="1" stop-color="#A9D3F2"/></linearGradient></defs><path d="M0 2 H210 L230 10 H600" fill="none" stroke="url(#stepGrad)" stroke-width="2"/></svg>
+        <svg class="ruler" viewBox="0 0 600 22" preserveAspectRatio="none"><g stroke="#B9A9E4" stroke-width="1.5"><path d="M2 0v14M32 0v7M62 0v7M92 0v7M122 0v14M152 0v7M182 0v7M212 0v7M242 0v14M272 0v7M302 0v7M332 0v7M362 0v14M392 0v7M422 0v7M452 0v7M482 0v14M512 0v7M542 0v7M572 0v7M598 0v14"/></g></svg>
+      </div>
+      <div class="alloc" aria-label="資金分配比例">
+        <div class="alloc-seg fixed" style="width:0%"></div><div class="alloc-seg preorder" style="width:0%"></div><div class="alloc-seg living" style="width:0%"></div><div class="alloc-seg saving" style="width:0%"></div><div class="alloc-seg free" style="width:0%"></div>
+      </div>
+      <div class="alloc-legend">
+        <span><i class="dot fixed"></i>固定待繳 0%</span><span><i class="dot preorder"></i>預購待付 0%</span><span><i class="dot living"></i>生活預留 0%</span><span><i class="dot saving"></i>儲蓄預留 0%</span><span><i class="dot free"></i>自由額度 0%</span>
+      </div>
+      <p class="alloc-empty" id="allocEmpty" hidden>尚未設定 — 正式模式尚未設定資金分配。</p>
+      <a class="btn primary block startBook" href="#accounts">設定日常餘額</a><div class="core-grid">
+        <div><small>目前資金</small><strong id="homeActual" data-amount="0">NT$ 0</strong></div>
+        <div><small>本月已支出</small><strong id="homeSpent" data-amount="0">NT$ 0</strong></div>
+        <div><small>固定待繳</small><strong id="homeFixedUnpaid" data-amount="0">NT$ 0</strong></div>
+        <div><small>預購待付</small><strong id="homePreorderPending" data-amount="0">NT$ 0</strong></div>
+      </div>
+<details class="fold"><summary>分配說明與統計期間</summary>
+      <p class="core-note" id="homeAllocNote">目前資金為已扣除歷史支出後的現有餘額；本月已支出僅作統計展示，不重複扣除。預留生活費 <span id="homeLiving" data-amount="0">NT$ 0</span> ／預留儲蓄 <span id="homeSavings" data-amount="0">NT$ 0</span>。</p>
+      <div class="period-row"><label>統計期間 <select id="homePeriod" aria-label="統計期間"><option value="month">本月</option><option value="year">今年</option><option value="all">全部期間</option></select></label><span id="homePeriodLabel" class="period-label"></span></div>
+</details>
+    </div>
+
+    <section class="section">
+      <div class="sec-head"><h2>02 / 預購待付</h2><a href="#preorder">查看全部 →</a></div>
+      <div id="pendingList" class="task-list"></div>
+    </section>
+    <section class="section"><div class="sec-head gearHead"><h2>03 / 快捷功能</h2><a class="editGear" href="#quick" aria-label="編輯首頁快捷欄" title="編輯首頁快捷欄"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19.64,9.30 20.37,10.04 22.37,10.33 22.37,13.67 20.37,13.96 19.64,14.70 19.31,15.49 19.31,16.53 20.51,18.15 18.15,20.51 16.53,19.31 15.49,19.31 14.70,19.64 13.96,20.37 13.67,22.37 10.33,22.37 10.04,20.37 9.30,19.64 8.51,19.31 7.47,19.31 5.85,20.51 3.49,18.15 4.69,16.53 4.69,15.49 4.36,14.70 3.63,13.96 1.63,13.67 1.63,10.33 3.63,10.04 4.36,9.30 4.69,8.51 4.69,7.47 3.49,5.85 5.85,3.49 7.47,4.69 8.51,4.69 9.30,4.36 10.04,3.63 10.33,1.63 13.67,1.63 13.96,3.63 14.70,4.36 15.49,4.69 16.53,4.69 18.15,3.49 20.51,5.85 19.31,7.47 19.31,8.51"/><circle cx="12" cy="12" r="3.5"/></svg></a></div>
+    <div id="homeQuick" class="mod-grid"></div></section><a class="homePrefs" href="#settings">系統設定　›</a>
+
+  </section>
+
+  <!-- 財務 -->
+  <section id="view-finance" class="view" hidden>
+<div data-pane="finance" class="fundPage">
+<div class="fundHeading"><h1>資金管理</h1><select id="finPeriod" aria-label="統計期間"><option value="month">本月</option><option value="year">今年</option><option value="all">全部期間</option></select></div>
+<p id="finPeriodLabel"></p>
+<a class="fundStart" href="#accounts">先設定日常餘額 ›</a>
+<div class="fundSheet">
+<a href="#accounts" class="fundLine"><span>日常餘額<small>查看與設定餘額</small></span><span class="fundValue"><strong id="finActual"></strong></span><span aria-hidden="true">›</span></a>
+<a href="#fixed" class="fundLine"><span>固定待繳<small>查看帳單與繳款</small></span><span class="fundValue"><span class="deduct">−</span><strong id="finFixed"></strong></span><span aria-hidden="true">›</span></a>
+<a href="#preorder" class="fundLine"><span>預購待付<small>所有未付預購款</small></span><span class="fundValue"><span class="deduct">−</span><strong id="finOrders"></strong></span><span aria-hidden="true">›</span></a>
+<a href="#reserve" class="fundLine"><span>預留資金<small>尚未使用的預算</small></span><span class="fundValue"><span class="deduct">−</span><strong id="finReserves"></strong></span><span aria-hidden="true">›</span></a>
+<div class="fundResult"><span>可自由使用</span><strong id="finFree"></strong></div>
+</div>
+<a class="fundLine fundSaving" href="#savings"><span>儲蓄餘額<small>不計入可用額度</small></span><span class="fundValue"><strong id="fundSavings"></strong></span><span aria-hidden="true">›</span></a>
+<div class="fundFoot"><a href="#history">收支明細　›</a><a href="#forecast">未來預測　›</a></div>
+</div>
+<div data-pane="accounts">
+<a class="back" href="#finance">‹ 資金管理</a>    <h2 class="subhead">日常餘額</h2>
+    <div class="panel pending-total"><small>目前日常餘額</small><strong class="num grad" id="accTotal" data-amount="0">NT$ 0</strong></div>
+<form id="dailyForm" class="panel form"><label class="field"><span>調整目前餘額（NT$）</span><input id="dailyInput" required type="number" step="1" placeholder="輸入現有總額，不含獨立儲蓄"></label>
+<p class="demo-note">已包含現金和銀行帳戶。設定總額只校正餘額，不新增收支。</p><button class="btn primary">儲存餘額</button></form>
+<a class="back" href="#settings" id="accountPrefs">帳戶顯示設定　›</a><div id="splitFields">    <form id="accForm" class="panel form">
+      <label class="field"><span>帳戶名稱</span><input id="accName" type="text" maxlength="20" placeholder="例如：現金、銀行帳戶" required></label>
+      <div class="two-col">
+        <label class="field"><span>期初餘額（NT$，整數，可為負）</span><input id="accOpening" type="number" step="1" inputmode="numeric" placeholder="例如：20000" required></label>
+        <label class="field"><span>期初生效日</span><input id="accEffective" type="date" required></label>
+      </div>
+      <p class="demo-note">期初餘額不算收入。帳戶被交易引用時不可刪除，請改用停用；停用後仍計入餘額與統計，但不可再新增交易。</p>
+      <button id="accSubmitBtn" class="btn primary block" type="submit">新增帳戶</button>
+      <button id="accCancelEdit" class="btn block" type="button" hidden>取消編輯</button>
+    </form>
+    <div id="accList" class="task-list"></div></div>
+</div>
+<div data-pane="entry">
+    <div class="sec-label">FIN / TRANSACTION</div><h2 class="subhead tight">新增一筆收支 <span class="demo-tag">本機儲存</span></h2>
+    <form id="txForm" class="panel form">
+      <div class="type-row"><button type="button" class="type-btn active" data-type="expense">支出</button><button type="button" class="type-btn" data-type="income">收入</button><button type="button" class="type-btn" data-type="transfer">轉帳</button></div>
+      <label class="field"><span>金額（NT$，整數）</span><input id="txAmount" type="number" min="1" step="1" inputmode="decimal" placeholder="0" required></label>
+
+      <label class="field"><span>分類</span><select id="txCategory"></select></label>
+<p class="navHelp" id="depositHint" hidden>這筆支出會從日常餘額扣除，並存入儲蓄。若已預留這筆錢，請在下方連結對應的儲蓄預留。</p>
+      <label class="field"><span>帳戶（轉帳時為轉出帳戶）</span><select id="txAccount"><option value="">未指定帳戶</option></select></label>
+      <div id="txTransferRow" class="two-col" hidden>
+        <label class="field"><span>轉入帳戶</span><select id="txToAccount"><option value="">請選擇帳戶</option></select></label>
+        <label class="field"><span>轉帳說明</span><input id="txTransferNote" type="text" maxlength="40" placeholder="轉帳不計收入支出" disabled></label>
+      </div>
+      <label class="field"><span>日期</span><input id="txDate" type="date" required></label>
+      <label class="field"><span>備註</span><input id="txNote" type="text" maxlength="40" placeholder="例如：午餐、加油"></label>
+<details class="fold"><summary>來源連結與預留資金</summary>
+      <label class="field"><span>來源連結（可不填，僅顯示文字）</span><input id="txSource" type="text" maxlength="200" placeholder="例如：https://… 或收據編號"></label>
+      <label class="field"><span>連結預留（選填，僅支出計入預留使用；不按分類自動猜測）</span><select id="txReserve"><option value="">不連結預留</option></select></label>
+</details>
+      <button id="txSubmitBtn" class="btn primary block" type="submit">加入記帳</button>
+      <button id="txCancelEdit" class="btn block" type="button" hidden>取消編輯</button>
+      <p id="txError" class="form-error" hidden></p>
+    </form>
+</div>
+<div data-pane="history">
+    <h2 class="subhead">記帳統計</h2>
+    <div class="panel" id="txStats"></div>
+    <h2 class="subhead">交易歷史</h2>
+<details class="fold"><summary>篩選與排序</summary>
+    <div class="panel form">
+      <div class="search-row"><input id="txSearch" type="search" placeholder="搜尋備註、分類、帳戶名稱或來源" aria-label="搜尋交易紀錄"></div>
+      <div class="two-col">
+        <label class="field"><span>類型</span><select id="txTypeFilter"><option value="all">全部類型</option><option value="income">收入</option><option value="expense">支出</option><option value="transfer">轉帳</option></select></label>
+        <label class="field"><span>分類</span><select id="txCatFilter"><option value="all">全部分類</option><option>餐飲</option><option>交通</option><option>生活</option><option>購物</option><option>娛樂</option><option>其他</option><option>薪資</option><option>兼職</option><option>其他收入</option><option>轉帳</option></select></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>帳戶</span><select id="txAccountFilter"><option value="all">全部帳戶</option></select></label>
+        <label class="field"><span>排序</span><select id="txSort"><option value="date-desc">日期：新到舊</option><option value="date-asc">日期：舊到新</option><option value="amount-desc">金額：高到低</option><option value="amount-asc">金額：低到高</option><option value="category-asc">分類：A 到 Z</option></select></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>日期（起）</span><input id="txFrom" type="date"></label>
+        <label class="field"><span>日期（訖）</span><input id="txTo" type="date"></label>
+      </div>
+    </div>
+</details>
+    <div id="txHistoryList" class="task-list"></div>
+    <p id="txHistoryEmpty" class="empty" hidden>沒有符合的交易紀錄。</p>
+</div>
+<div data-pane="fixed">
+<a class="back" href="#finance">‹ 資金管理</a>    <h2 class="subhead">固定支出項目</h2>
+    <form id="fxForm" class="panel form">
+      <label class="field"><span>名稱</span><input id="fxName" type="text" maxlength="30" placeholder="例如：手機月租費" required></label>
+      <div class="two-col">
+        <label class="field"><span>金額（NT$，整數）</span><input id="fxAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="例如：599" required></label>
+        <label class="field"><span>週期</span><select id="fxCycle"><option value="monthly">每月</option><option value="yearly">每年</option><option value="once">單次</option></select></label>
+      </div>
+      <div class="two-col">
+        <label class="field" id="fxDueDayRow"><span>每月到期日（1–31；月底不存在時取月底）</span><input id="fxDueDay" type="number" min="1" max="31" step="1" inputmode="numeric" value="1"></label>
+        <label class="field" id="fxDueMonthRow" hidden><span>每年到期月份（1–12）</span><input id="fxDueMonth" type="number" min="1" max="12" step="1" inputmode="numeric" value="1"></label>
+      </div>
+      <div class="two-col">
+        <label class="field" id="fxDueDateRow" hidden><span>單次到期日</span><input id="fxDueDate" type="date"></label>
+        <label class="field"><span>開始日（可不填）</span><input id="fxStartDate" type="date"></label>
+      </div>
+      <label class="field"><span>結束日（可不填，空白＝無結束日）</span><input id="fxEndDate" type="date"></label>
+      <p class="demo-note">修改項目只影響未來未付期數；已付／已跳過的期數快照不變。停用後不再產生新的未付期數，歷史快照保留。</p>
+      <button id="fxSubmitBtn" class="btn primary block" type="submit">新增固定支出</button>
+      <button id="fxCancelEdit" class="btn block" type="button" hidden>取消編輯</button>
+      <p id="fxError" class="form-error" hidden></p>
+    </form>
+    <div id="fxList" class="task-list"></div>
+    <h2 class="subhead">本期固定支出（可付款／跳過）</h2>
+    <form id="fxPayForm" class="panel form">
+      <label class="field"><span>選擇未付期數</span><select id="fxPayOcc"></select></label>
+      <div class="two-col">
+        <label class="field"><span>付款帳戶</span><select id="fxPayAccount"><option value="">未指定帳戶</option></select></label>
+        <label class="field"><span>付款日期</span><input id="fxPayDate" type="date" required></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>付款金額（NT$，須等於該期金額）</span><input id="fxPayAmount" type="number" min="1" step="1" inputmode="decimal" required></label>
+        <label class="field"><span>分類</span><select id="fxPayCategory"><option>生活</option><option>餐飲</option><option>交通</option><option>購物</option><option>娛樂</option><option>其他</option></select></label>
+      </div>
+      <p class="demo-note">付款會同時新增一筆支出記帳並連結該期數（同一提交）；已付期數不可重複付款，同一筆交易不可重複連結。</p>
+      <button id="fxPaySubmitBtn" class="btn primary block" type="submit">付款並連結記帳</button>
+      <p id="fxPayError" class="form-error" hidden></p>
+    </form>
+    <div id="fixedList" class="task-list"></div>
+</div>
+<div data-pane="reserve">
+<a class="back" href="#finance">‹ 資金管理</a>    <h2 class="subhead">預留資金</h2>
+    <form id="rsForm" class="panel form">
+      <div class="two-col">
+        <label class="field"><span>預留種類</span><select id="rsKind"><option value="living">生活預留</option><option value="savings">儲蓄預留</option><option value="custom">自訂預留</option></select></label>
+        <label class="field"><span>名稱</span><input id="rsName" type="text" maxlength="20" placeholder="生活／儲蓄預設名稱，自訂請填寫"></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>金額（NT$，整數）</span><input id="rsAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="例如：8000" required></label>
+        <label class="field"><span>期間（YYYY-MM）</span><input id="rsPeriod" type="month" required></label>
+      </div>
+      <p class="demo-note">預留不是交易：不會自動扣款或新增記帳。使用量只由明示連結的支出交易計算，不按分類自動猜測；超支不變成負預留。</p>
+      <button id="rsSubmitBtn" class="btn primary block" type="submit">新增預留</button>
+      <button id="rsCancelEdit" class="btn block" type="button" hidden>取消編輯</button>
+      <p id="rsError" class="form-error" hidden></p>
+    </form>
+    <div id="rsList" class="task-list"></div>
+</div>
+<div data-pane="forecast">
+<a class="back" href="#finance">‹ 資金管理</a>    <h2 class="subhead">未來預測（已知收支）</h2>
+    <div class="panel" id="fcPanel">
+      <div class="chip-row" id="fcHorizonRow" role="group" aria-label="預測期間">
+        <button class="chip" type="button" data-fc-horizon="1">1 個月</button>
+        <button class="chip" type="button" data-fc-horizon="3">3 個月</button>
+        <button class="chip" type="button" data-fc-horizon="6">6 個月</button>
+      </div>
+      <p class="fc-note" id="fcAssumptions"></p>
+      <div id="fcSummary"></div>
+      <div id="fcMonths"></div>
+      <div id="fcUndated"></div>
+    </div>
+</div>
+<div data-pane="finance">
+    <div hidden>
+    <div id="txList" class="task-list"></div>
+    <p id="txEmpty" class="empty" hidden>本月還沒有新增的收支紀錄。</p></div>
+</div>
+  </section>
+
+  <!-- 預購 -->
+  <section id="view-preorder" class="view" hidden>
+<div data-pane="preorder">
+    <div class="page-head"><span class="sec-label">PREORDER / RECORDS</span><h1>預購／喊單紀錄</h1></div><a class="action" href="#order">＋ 新增預購</a>
+    <div class="panel pending-total"><small>待付款總額</small><strong class="num grad" id="poTotal" data-amount="0">NT$ 0</strong></div>
+<details class="fold"><summary>統計、搜尋與篩選</summary>
+    <h2 class="subhead">預購統計</h2>
+    <div class="panel" id="poStats"></div>
+    <h2 class="subhead">搜尋與篩選</h2>
+    <div class="panel form">
+      <div class="search-row"><input id="poSearch" type="search" placeholder="搜尋商品名稱、店家、備註或編號" aria-label="搜尋預購紀錄"></div>
+      <div class="two-col">
+        <label class="field"><span>付款狀態</span><select id="poPayFilter"><option value="all">全部付款狀態</option><option>未付</option><option>部分</option><option>付清</option></select></label>
+        <label class="field"><span>物流狀態</span><select id="poShipFilter"><option value="all">全部物流狀態</option><option>未出貨</option><option>已出貨</option><option>已收貨</option><option>已取消</option></select></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>訂單日期（起）</span><input id="poFrom" type="date"></label>
+        <label class="field"><span>訂單日期（訖）</span><input id="poTo" type="date"></label>
+      </div>
+      <label class="field"><span>排序</span><select id="poSort"><option value="orderDate-desc">訂單日期：新到舊</option><option value="orderDate-asc">訂單日期：舊到新</option><option value="total-desc">總金額：高到低</option><option value="total-asc">總金額：低到高</option><option value="pending-desc">待付款：高到低</option><option value="pending-asc">待付款：低到高</option><option value="name-asc">商品名稱：A 到 Z</option></select></label>
+    </div>
+</details>
+    <div class="chip-row" id="poChips">
+      <button class="chip active" data-f="all" type="button">全部</button>
+      <button class="chip" data-f="unpaid" type="button">待付款</button>
+      <button class="chip" data-f="unshipped" type="button">待出貨</button>
+      <button class="chip" data-f="done" type="button">已完成</button>
+      <button class="chip" data-f="cancelled" type="button">已取消</button>
+    </div>
+</div>
+<div data-pane="order">
+<a class="back" href="#preorder">‹ 預購清單</a><h2 class="subhead">預購資料</h2>    <form id="poForm" class="panel form">
+      <label class="field"><span>商品名稱</span><input id="poName" type="text" maxlength="30" placeholder="例如：公仔 A 款" required></label>
+      <div class="two-col">
+        <label class="field"><span>店家／平台</span><input id="poSeller" type="text" maxlength="20" placeholder="例如：賣家 B"></label>
+        <label class="field"><span>數量</span><input id="poQty" type="number" min="1" step="1" inputmode="numeric" value="1" required></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>商品總金額（NT$）</span><input id="poTotalIn" type="number" min="1" inputmode="decimal" required></label>
+        <label class="field"><span>幣別（測試版僅 TWD）</span><select id="poCurrency"><option>TWD</option></select></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>首筆付款金額（NT$，可不填）</span><input id="poPaidIn" type="number" min="0" inputmode="decimal" value="0"></label>
+        <label class="field"><span>訂單成立日期</span><input id="poOrderDate" type="date" required></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>預計到貨</span><input id="poEta" type="text" maxlength="20" placeholder="例如：2027/01 或 待通知"></label>
+        <label class="field"><span>尾款期限</span><input id="poDue" type="date"></label>
+      </div>
+      <label class="field"><span>物流狀態</span><select id="poShip"><option>未出貨</option><option>已出貨</option><option>已收貨</option><option>已取消</option></select></label>
+      <label class="field"><span>商品連結（可不填，僅顯示文字）</span><input id="poLink" type="text" maxlength="200" placeholder="例如：https://… 或賣場名稱"></label>
+      <label class="field"><span>備註（可不填）</span><input id="poNote" type="text" maxlength="40" placeholder="例如：限量預購"></label>
+      <button id="poSubmitBtn" class="btn primary block" type="submit">新增預購</button>
+      <button id="poCancelEdit" class="btn block" type="button" hidden>取消編輯</button>
+    </form>
+</div>
+<div data-pane="preorder">
+    <div id="poList" class="card-list"></div>
+</div>
+  </section>
+
+  <!-- 維修 -->
+  <section id="view-maintenance" class="view" hidden>
+    <div class="page-head"><span class="sec-label">MAINTENANCE / HISTORY</span><h1>機車保養紀錄</h1><p>只記錄總費用，不拆工資與零件。提醒只依你輸入的下次日期或里程判斷，不預設保養週期。連結記帳僅作參照，不會自動扣款或新增記帳。</p></div>
+    <div class="panel vehicle-card"><strong id="vehicleName">尚未設定車輛</strong><p id="vehicleInfo"></p><button id="vehicleEditBtn" class="btn" type="button">編輯車輛</button></div>
+    <div id="vehicleEdit" class="panel form" hidden>
+      <label class="field"><span>車輛名稱</span><input id="vehName" type="text" maxlength="30" placeholder="例如：通勤機車"></label>
+      <label class="field"><span>目前里程（km）</span><input id="vehKm" type="number" min="0" inputmode="decimal" placeholder="例如：68000"></label>
+      <p class="demo-note">里程向下調整為手動更正，儲存時會再請你確認；歷史保養紀錄的里程不會自動改變目前里程。更新日期為今天。</p>
+      <div class="two-col"><button id="vehicleSaveBtn" class="btn primary" type="button">儲存車輛</button><button id="vehicleCancelBtn" class="btn" type="button">取消</button></div>
+    </div>
+    <h2 class="subhead">保養統計</h2>
+    <div class="panel" id="mtStats"></div>
+<details class="fold" id="mtFinder"><summary>搜尋與篩選</summary>
+    <div class="panel form">
+      <div class="search-row"><input id="mtSearch" type="search" placeholder="搜尋項目、備註、店家或類別" aria-label="搜尋保養紀錄"></div>
+      <div class="two-col">
+        <label class="field"><span>類別</span><select id="mtCatFilter"><option value="all">全部類別</option><option>定期保養</option><option>維修</option><option>檢查</option><option>其他</option></select></label>
+        <label class="field"><span>車輛</span><select id="mtVehicleFilter"><option value="all">全部車輛</option></select></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>日期（起）</span><input id="mtFrom" type="date"></label>
+        <label class="field"><span>日期（訖）</span><input id="mtTo" type="date"></label>
+      </div>
+      <label class="field"><span>排序</span><select id="mtSort"><option value="date-desc">日期：新到舊</option><option value="date-asc">日期：舊到新</option><option value="cost-desc">總費用：高到低</option><option value="cost-asc">總費用：低到高</option><option value="km-desc">里程：高到低</option><option value="km-asc">里程：低到高</option></select></label>
+    </div></details>
+<details class="fold" id="mtEditor"><summary>新增保養項目</summary>    <form id="mtForm" class="panel form">
+      <label class="field"><span>保養項目</span><input id="mtItem" type="text" maxlength="30" placeholder="例如：更換機油" required></label>
+      <div class="two-col">
+        <label class="field"><span>總費用（NT$）</span><input id="mtCost" type="number" min="0" inputmode="decimal" required></label>
+        <label class="field"><span>里程（km）</span><input id="mtKm" type="number" min="0" inputmode="decimal" required></label>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>保養類別</span><select id="mtCat"><option>定期保養</option><option>維修</option><option>檢查</option><option>其他</option></select></label>
+        <label class="field"><span>保養日期</span><input id="mtDate" type="date" required></label>
+      </div>
+      <label class="field"><span>車輛</span><select id="mtVehicle"><option value="">未指定車輛</option></select></label>
+      <div class="two-col">
+        <label class="field"><span>下次保養日期（可不填）</span><input id="mtNextDate" type="date"></label>
+        <label class="field"><span>下次保養里程 km（可不填）</span><input id="mtNextKm" type="number" min="0" inputmode="decimal" placeholder="例如：18500"></label>
+      </div>
+      <label class="field"><span>店家（可不填）</span><input id="mtShop" type="text" maxlength="40" placeholder="例如：車行 A"></label>
+      <label class="field"><span>備註（可不填）</span><input id="mtNote" type="text" maxlength="40" placeholder="例如：下次順便檢查煞車"></label>
+      <label class="field"><span>連結記帳（選填，僅參照、不自動扣款）</span><select id="mtLinkTx"><option value="">不連結</option></select></label>
+      <button id="mtSubmitBtn" class="btn primary block" type="submit">新增保養紀錄</button>
+      <button id="mtCancelEdit" class="btn block" type="button" hidden>取消編輯</button>
+    </form></details>
+    <div id="mtList" class="card-list"></div>
+  </section>
+
+  <!-- 工具 -->
+  <section id="view-tools" class="view" hidden>
+    <div class="page-head"><span class="sec-label">REF / MONTH INDEX</span><h1>月份英文查詢</h1><p>支援中文、英文、數字及縮寫搜尋。點擊月份卡片查看完整英文及複製選項。</p></div>
+    <div class="search-row"><input id="monthSearch" type="search" placeholder="搜尋月份、英文或縮寫" aria-label="搜尋月份"></div>
+    <div id="monthGrid" class="month-grid"></div>
+    <p id="monthEmpty" class="empty" hidden>沒有符合的月份。</p>
+    <div id="monthDetail" class="panel month-detail" hidden>
+      <span class="sec-label" id="mdRef">REF / MONTH</span>
+      <div class="md-num" id="mdNum" aria-hidden="true"></div>
+      <strong id="mdName">—</strong>
+      <p id="mdSub">—</p>
+      <div class="md-actions">
+        <button class="btn" id="mdCopyFull" type="button">複製英文全名</button>
+        <button class="btn" id="mdCopyAbbr" type="button">複製縮寫</button>
+        <button class="btn" id="mdCopyLine" type="button">複製完整資訊</button>
+      </div>
+    </div>
+    <p class="demo-note">點擊月份查看完整英文及複製選項</p>
+    <h2 class="subhead">其他工具</h2>
+    <div class="task-list">
+      <div class="row"><div><b>快速資訊查詢</b><small>匯率、天氣等 — V0.2 尚未納入</small></div><span class="badge">尚未開發</span></div>
+      <div class="row"><div><b>工程換算（壓力／扭力／螺紋）</b><small>V0.2 暫不優先，請見 V0.1 工具箱</small></div><span class="badge">暫不優先</span></div>
+    </div>
+  </section>
+
+  <!-- 設定 -->
+  <section id="view-settings" class="view" hidden>
+    <div class="page-head"><span class="sec-label">SYS / SETTINGS</span><h1>系統設定</h1></div><details class="fold prefs"><summary>首頁與底部選單</summary>    <div class="links"><a href="#quick">首頁快捷欄<span>›</span></a><a href="#navigation">底部選單<span>›</span></a></div></details><details class="fold prefs" id="moneyPrefs"><summary>餘額與帳戶</summary><div class="panel settings"><label class="field"><span>日常餘額顯示方式</span><select id="accountMode"><option value="combined">合併顯示</option><option value="split">分帳管理</option></select></label>
+<p class="demo-note">合併時新收支記在「日常餘額」。切換不會搬移歷史資料。分帳時可個別管理現金、銀行與轉帳。</p>
+<div class="links"><a href="#accounts">日常餘額<span>›</span></a><a href="#savings">獨立儲蓄餘額<span>›</span></a></div></div></details><details class="fold prefs"><summary>外觀與隱私</summary><div class="panel settings">      <div class="set-row"><div><b>深色／淺色模式</b><small>預設深色，淺色為同色系亮色版本</small></div><button id="themeBtn" class="btn" type="button">切換為淺色</button></div>
+      <div class="set-row"><div><b>隱藏金額</b><small>將畫面金額顯示為 ••••；輸入金額時會暫時顯示你輸入的數字，儲存後依此設定顯示</small></div><button id="hideBtn2" class="btn" type="button">隱藏金額</button></div></div></details><details class="fold prefs"><summary>收支分類</summary>    <div class="panel settings">
+      <form id="catForm" class="form" style="padding:0;border:none">
+        <div class="two-col">
+          <label class="field"><span>分類名稱（1–20 字，不可與現有分類重複）</span><input id="catName" type="text" maxlength="20" placeholder="例如：寵物" required></label>
+          <label class="field"><span>種類</span><select id="catKind"><option value="expense">支出</option><option value="income">收入</option><option value="both">支出與收入通用</option></select></label>
+        </div>
+        <button id="catSubmitBtn" class="btn primary block" type="submit">新增分類</button>
+        <p id="catError" class="form-error" hidden></p>
+      </form>
+      <p class="demo-note">被交易引用的分類不可刪除，請先停用；改名會同步更新所有引用該分類的交易。停用的分類不再出現於新增記帳的下拉選項，但歷史紀錄與篩選仍保留原名稱。「轉帳」為系統保留分類。</p>
+      <div id="catList"></div>
+    </div></details><details class="fold prefs" id="securityGroup"><summary>帳本加密與信任裝置</summary>
+<form class="panel form" id="securityForm">
+<b id="trustStatus"></b><p class="navHelp">帳本和快照已在本機加密。取消信任前，請確認記得主密碼並保存備份。</p>
+<label class="field" id="oldRow"><span>目前主密碼</span><input id="oldPassword" type="password" autocomplete="current-password" required></label>
+<label class="trustRow" id="forgotRow"><input type="checkbox" id="forgot">忘記密碼，使用此裝置重設</label>
+<label class="field"><span>新密碼（不變更可留空）</span><input id="changedPassword" type="password" autocomplete="new-password"></label>
+<label class="field"><span>再次輸入新密碼</span><input id="repeatChanged" type="password" autocomplete="new-password"></label>
+<label class="trustRow"><input id="trustNext" type="checkbox">信任此瀏覽器，自動解鎖</label>
+<button class="btn primary">儲存安全設定</button>
+<p id="secMsg" role="status"></p></form></details>
+<details class="fold prefs" id="moveGroup"><summary>換機與密碼救援</summary>
+<div class="panel form">
+<b>換到新手機</b>
+<p class="navHelp">先下載加密換機檔，再到新手機首次開啟畫面選「換機還原」。檔案和換機碼請分開傳送。</p>
+<button class="btn primary" id="moveBtn">產生換機檔與換機碼</button>
+<p class="navHelp">程式依本機時間接受 15 分鐘內的檔案。離線無法強制銷毀或限用一次，完成後請刪除換機檔。</p>
+<b>個人復原碼</b>
+<p id="rescueInfo" class="navHelp"></p>
+<p class="navHelp">忘記密碼時可重設。請離線抄下，與備份分開保管。更換主密碼後須重新產生。舊備份仍需當時的密碼或復原碼。</p>
+<label class="field">目前主密碼<input type="password" id="rescuePass" autocomplete="off"></label>
+<button class="btn" id="rescueBtn">產生個人復原碼</button>
+<div role="status" id="codeMessage"></div>
+</div></details>
+<details class="fold prefs" id="backupGroup"><summary>備份與還原</summary>
+<div class="panel form"><b id="lastExport"></b><label class="field">備份提醒<select id="backupDays"><option value="7">每 7 天</option><option value="14">每 14 天</option><option value="30">每 30 天</option><option value="0">關閉</option></select></label><p class="navHelp">提醒會在開啟時顯示。請將加密檔存到另一台裝置，並另外保管主密碼。</p></div>
+<div class="panel settings"><b>版本更新保護</b><p id="upgradeInfo" class="navHelp"></p><p class="navHelp">本機只保留最近一次更新前的帳本。清除網站資料也會移除快照。</p>
+<div class="two-col"><button class="btn" id="upgradeSave" disabled>匯出快照</button><button class="btn" id="upgradeRestore" disabled>還原快照</button></div></div><div class="panel settings">      <div class="set-row"><div><b>資料備份</b><small>匯出收支、獨立儲蓄、預購與保養等資料為加密 JSON；離線也能使用，但瀏覽器清除網站資料後無法復原，請定期匯出備份</small></div><button id="exportBtn" class="btn" type="button">匯出加密備份</button></div>
+      <label class="field"><span>先輸入備份原密碼（舊版明文檔免填）</span><input id="backupPassword" type="password" autocomplete="off"></label><div class="set-row"><div><b>資料還原</b><small>從備份 JSON 還原本機資料</small></div><label class="btn file-btn">選擇檔案<input id="importFile" type="file" accept="application/json" hidden></label></div>
+      <div class="set-row"><div><b>復原到還原前狀態</b><small>還原前會先保存目前資料，可用此按鈕回復</small></div><button id="prerestoreBtn" class="btn" type="button">復原</button></div></div>    <div id="restoreSummary" class="panel settings" hidden>
+      <div class="set-row"><div><b>還原確認</b><small>請確認以下摘要，確認後將覆蓋目前模式的資料</small></div></div>
+      <div id="restoreSummaryText"></div>
+      <div class="set-row"><div><b>確認還原</b><small>可先取消，資料不會變更</small></div><span><button id="restoreConfirmBtn" class="btn primary" type="button">確認還原</button> <button id="restoreCancelBtn" class="btn" type="button">取消</button></span></div>
+    </div></details><details class="fold prefs"><summary>離線與版本</summary>
+<div class="panel settings">      <div class="set-row"><div><b>離線功能</b><small id="offlineInfo" role="status">檢查中</small></div><button type="button" class="btn" id="offlineRetry">重試</button></div><div class="set-row"><div><b>版本資訊</b><small>SAKURA NEBULA — Precision Edition · V0.16.0</small></div><span class="badge">V0.16.0</span></div></div></details>  </section>
+<section class="view" id="view-quick" hidden>
+<a class="back" href="#settings">‹ 系統設定</a>
+<div class="page-head"><span class="sec-label">HOME / SHORTCUTS</span><h1>首頁快捷欄</h1></div>
+<div class="sec-head"><h2>已選功能 <span id="quickCount"></span></h2><button type="button" id="quickReset">恢復預設</button></div>
+<p class="navHelp">用 ↑ ↓ 排列首頁卡片。調整會自動儲存，不影響底部選單。</p>
+<div id="quickCurrent"></div><a class="action" href="#home">完成，查看首頁</a>
+<h2 class="subhead">可加入的功能</h2><p id="quickHint" class="navHelp" role="status"></p><div id="quickAvailable"></div></section><section class="view" id="view-navigation" hidden><a class="back" href="#settings">‹ 系統設定</a><div class="sec-head"><h2>底部選單 <span id="navCount"></span></h2><button type="button" id="navReset">恢復預設</button></div><p class="navHelp">由上到下對應底部從左到右。用 ↑ ↓ 排序，移除後仍可在這裡開啟。</p>
+<div id="navCurrent"></div><h2 class="subhead">其他功能</h2><p id="navHint" class="navHelp" aria-live="polite"></p><div id="navAvailable"></div></section><section class="view" id="view-more" hidden><div class="page-head"><span class="sec-label">SYS / MODULES</span><h1>更多功能</h1></div><div id="modules"></div></section><section class="view" id="view-savings" hidden>
+<div class="page-head"><span class="sec-label">SAVINGS</span><h1>儲蓄餘額</h1></div>
+<div class="panel pending-total"><small id="saveMode"></small><strong class="num grad" id="savingTotal"></strong></div>
+<p class="navHelp">選擇「支出 → 儲蓄」即可從日常餘額存入，並列入支出統計。</p>
+<details class="fold"><summary>手動校正儲蓄餘額</summary><p class="navHelp">輸入已含所有存入紀錄的總額。校正不會扣日常餘額，也不會新增支出。</p><form id="savingsForm" class="panel form"><label class="field"><span>設定目前儲蓄總額（NT$）</span>
+<input required id="savingInput" type="number" inputmode="numeric" min="0" step="1" placeholder="輸入目前存款總額"></label>
+<button class="btn primary">儲存儲蓄餘額</button></form></details>
+<h2 class="subhead">存入紀錄</h2><div id="deposits" class="task-list"></div>
+<div class="links"><a href="#accounts">查看日常餘額<span>›</span></a></div></section></main>
+
+<dialog id="showCode"><b id="codeTitle"></b><strong id="codeOutput"></strong><p id="codeNote" class="navHelp"></p><button class="btn primary block" id="codeClose">已記下，關閉</button></dialog>
+<dialog id="poConfirm" aria-labelledby="poQuestion" aria-describedby="poImpact">
+<h2 id="poQuestion"></h2><p id="poImpact"></p><div class="two-col"><button class="btn" id="poNo" autofocus>返回</button><button class="btn" id="poYes">確認刪除</button></div></dialog>
+<nav class="bottom-nav" aria-label="主要導覽">
+<a href="#home" data-nav="home"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"/></svg>首頁</a>
+<a href="#history" data-nav="history"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h4"/></svg>明細</a>
+<a href="#entry" data-nav="entry"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg>記帳</a>
+<a href="#preorder" data-nav="preorder"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10"/></svg>預購</a>
+<a href="#more" data-nav="more"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg>更多</a>
+</nav>
+<!-- V0.16.0 分層載入：傳統 <script> 依序載入（非 ES 模組），以便 file:// 與 SW 離線使用。
+     順序：資料層 → 領域純函式 → 呈現字形 → 瀏覽器層。後載入者使用先載入者的全域函式。 -->
+<script src="storage.js"></script>
+<script src="dates.js"></script>
+<script src="months.js"></script>
+<script src="copy.js"></script>
+<script src="categories.js"></script>
+<script src="backup.js"></script>
+<script src="finance.js"></script>
+<script src="fixed.js"></script>
+<script src="preorder.js"></script>
+<script src="maintenance.js"></script>
+<script src="forecast.js"></script>
+<script src="digits.js"></script>
+<script src="vault.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
