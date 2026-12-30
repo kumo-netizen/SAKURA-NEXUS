@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SAKURA NEXUS — 個人生活管理系統 · SAKURA NEBULA Precision</title>
-<meta name="description" content="SAKURA NEBULA 精密版：個人資金管理、收支記帳、預購管理、機車保養履歷、月份查詢。V0.16.0。">
+<meta name="description" content="SAKURA NEBULA 精密版：個人資金管理、收支記帳、預購管理、機車保養履歷、月份查詢。V0.16.1。">
 <meta name="theme-color" content="#14131c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -38,7 +38,7 @@
     <span class="brand-text"><strong>SAKURA NEXUS</strong><small>個人生活管理系統</small></span>
   </a>
   <div class="top-actions">
-    <span class="sys-tag">SAKURA NEBULA · V0.16.0</span>
+    <span class="sys-tag">SAKURA NEBULA · V0.16.1</span>
     <button id="hideBtn" class="icon-btn" type="button" aria-label="隱藏金額" aria-pressed="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="eyeOn"><path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/><circle cx="12" cy="12" r="3.2"/></g><path class="eyeOff" d="M3 3L21 21M9.6 5.3Q17 3.6 22 12Q21 14 19 15.8M6 6.9Q3.8 8.8 2 12Q8 22 16.8 17.7M9.7 9.7A3.25 3.25 0 0 0 14.3 14.3"/></svg></button>
     <a class="icon-btn link" href="#settings" aria-label="系統設定"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19.64,9.30 20.37,10.04 22.37,10.33 22.37,13.67 20.37,13.96 19.64,14.70 19.31,15.49 19.31,16.53 20.51,18.15 18.15,20.51 16.53,19.31 15.49,19.31 14.70,19.64 13.96,20.37 13.67,22.37 10.33,22.37 10.04,20.37 9.30,19.64 8.51,19.31 7.47,19.31 5.85,20.51 3.49,18.15 4.69,16.53 4.69,15.49 4.36,14.70 3.63,13.96 1.63,13.67 1.63,10.33 3.63,10.04 4.36,9.30 4.69,8.51 4.69,7.47 3.49,5.85 5.85,3.49 7.47,4.69 8.51,4.69 9.30,4.36 10.04,3.63 10.33,1.63 13.67,1.63 13.96,3.63 14.70,4.36 15.49,4.69 16.53,4.69 18.15,3.49 20.51,5.85 19.31,7.47 19.31,8.51"/><circle cx="12" cy="12" r="3.5"/></svg></a>
   </div>
@@ -401,7 +401,7 @@
 <b id="trustStatus"></b><p class="navHelp">帳本和快照已在本機加密。取消信任前，請確認記得主密碼並保存備份。</p>
 <label class="field" id="oldRow"><span>目前主密碼</span><input id="oldPassword" type="password" autocomplete="current-password" required></label>
 <label class="trustRow" id="forgotRow"><input type="checkbox" id="forgot">忘記密碼，使用此裝置重設</label>
-<label class="field"><span>新密碼（不變更可留空）</span><input id="changedPassword" type="password" autocomplete="new-password"></label>
+<label class="field"><span>新密碼（至少 8 字，不變更可留空）</span><input id="changedPassword" type="password" autocomplete="new-password"></label>
 <label class="field"><span>再次輸入新密碼</span><input id="repeatChanged" type="password" autocomplete="new-password"></label>
 <label class="trustRow"><input id="trustNext" type="checkbox">信任此瀏覽器，自動解鎖</label>
 <button class="btn primary">儲存安全設定</button>
@@ -429,7 +429,7 @@
       <div id="restoreSummaryText"></div>
       <div class="set-row"><div><b>確認還原</b><small>可先取消，資料不會變更</small></div><span><button id="restoreConfirmBtn" class="btn primary" type="button">確認還原</button> <button id="restoreCancelBtn" class="btn" type="button">取消</button></span></div>
     </div></details><details class="fold prefs"><summary>離線與版本</summary>
-<div class="panel settings">      <div class="set-row"><div><b>離線功能</b><small id="offlineInfo" role="status">檢查中</small></div><button type="button" class="btn" id="offlineRetry">重試</button></div><div class="set-row"><div><b>版本資訊</b><small>SAKURA NEBULA — Precision Edition · V0.16.0</small></div><span class="badge">V0.16.0</span></div></div></details>  </section>
+<div class="panel settings">      <div class="set-row"><div><b>離線功能</b><small id="offlineInfo" role="status">檢查中</small></div><button type="button" class="btn" id="offlineRetry">重試</button></div><div class="set-row"><div><b>版本資訊</b><small>SAKURA NEBULA — Precision Edition · V0.16.1</small></div><span class="badge">V0.16.1</span></div></div></details>  </section>
 <section class="view" id="view-quick" hidden>
 <a class="back" href="#settings">‹ 系統設定</a>
 <div class="page-head"><span class="sec-label">HOME / SHORTCUTS</span><h1>首頁快捷欄</h1></div>
@@ -457,7 +457,7 @@
 <a href="#preorder" data-nav="preorder"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10"/></svg>預購</a>
 <a href="#more" data-nav="more"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg>更多</a>
 </nav>
-<!-- V0.16.0 分層載入：傳統 <script> 依序載入（非 ES 模組），以便 file:// 與 SW 離線使用。
+<!-- V0.16.1 分層載入：傳統 <script> 依序載入（非 ES 模組），以便 file:// 與 SW 離線使用。
      順序：資料層 → 領域純函式 → 呈現字形 → 瀏覽器層。後載入者使用先載入者的全域函式。 -->
 <script src="storage.js"></script>
 <script src="dates.js"></script>

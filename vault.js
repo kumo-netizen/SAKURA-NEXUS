@@ -1,6 +1,7 @@
 // IndexedDB holds one atomic, revision-checked vault. The synchronous storage
 // API in storage.js runs exclusively against a disposable memory copy.
 const Vault=(()=>{
+  const MIN_PASSWORD=8;
   const $=id=>document.getElementById(id);
   const live=snapshotKey('live'),undo=prerestoreKey('live'),keys=[live,undo,UPGRADE_KEY];
   const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
@@ -188,7 +189,7 @@ const Vault=(()=>{
         if(reset&&!confirm('使用已信任的瀏覽器重設密碼？舊備份仍需原密碼，請立即匯出新檔。'))return;
         const existing=reset?record.device:await unlock($('oldPassword').value,record.master);
         await open(existing,record.box,'local/'+record.revision);
-        if(pw!==$('repeatChanged').value||pw&&pw.trim().length<12){$('secMsg').textContent='新密碼需滿 12 字且兩次一致';return}
+        if(pw!==$('repeatChanged').value||pw&&pw.trim().length<MIN_PASSWORD){$('secMsg').textContent=`新密碼需滿 ${MIN_PASSWORD} 字且兩次一致`;return}
         const next=pw?await createKeys(pw):{key:existing,master:record.master};
         await persist(books,next.key,next.master,trust,pw?null:record.rescue);rescueStatus();
         $('trustStatus').textContent=trust?'此瀏覽器會自動解鎖':'每次開啟需輸入主密碼';
@@ -252,7 +253,7 @@ const Vault=(()=>{
         try{await enter('',true);return}catch{error.textContent='自動解鎖失敗。請輸入主密碼重試，勿清除網站資料。'}
       }
       $('gateTitle').textContent=record?'解鎖帳本':old[live]?'加密現有帳本':'建立加密帳本';
-      $('gateHelp').textContent=record?'請輸入這份帳本的主密碼。':old[live]?'請先關閉其他舊版分頁。驗證成功後，會用加密帳本取代本機明文。':'設定至少 12 字的主密碼。換機需要備份檔與密碼，忘記密碼無法代為重設。';
+      $('gateHelp').textContent=record?'請輸入這份帳本的主密碼。':old[live]?'請先關閉其他舊版分頁。驗證成功後，會用加密帳本取代本機明文。':`設定至少 ${MIN_PASSWORD} 字的主密碼。換機需要備份檔與密碼，忘記密碼無法代為重設。`;
       $('trust').checked=!record||!!record.device;
       $('repeatRow').hidden=!!record;
       $('firstRestore').hidden=!!record||!!old[live];
@@ -265,7 +266,7 @@ const Vault=(()=>{
         const recover=$('useRecovery').checked;
         $('codeRow').hidden=!(move||recover);
         $('codeLabel').textContent=move?'換機碼':'個人復原碼';
-        $('masterLabel').textContent=move||recover?'設定新主密碼（至少 12 字）':file?'備份原密碼':'主密碼';
+        $('masterLabel').textContent=move||recover?`設定新主密碼（至少 ${MIN_PASSWORD} 字）`:file?'備份原密碼':'主密碼';
         $('repeatRow').hidden=!!(record||file)&&!move&&!recover;
         $('gateSubmit').textContent=move||recover?'驗證並設定新密碼':file?'驗證並還原':record?'解鎖':old[live]?'加密並開啟':'建立帳本';
         if(file)$('gateTitle').textContent=move?'換機還原':'備份還原';
@@ -291,8 +292,8 @@ const Vault=(()=>{
         e.preventDefault();
         const password=$('master').value,file=$('firstFile').files[0];
         const recover=$('useRecovery').checked;
-        if((!record&&!file||move||recover)&&(password.trim().length<12||password!==$('repeat').value)){
-          error.textContent='密碼至少 12 字，兩次輸入須相同。';return
+        if((!record&&!file||move||recover)&&(password.trim().length<MIN_PASSWORD||password!==$('repeat').value)){
+          error.textContent=`密碼至少 ${MIN_PASSWORD} 字，兩次輸入須相同。`;return
         }
         $('gateSubmit').disabled=true;error.textContent='驗證中…';
         try{await enter(password,$('trust').checked,file,recover,move);error.textContent=''}
