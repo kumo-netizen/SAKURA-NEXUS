@@ -1,10 +1,10 @@
 const CACHE_PREFIX='sakura-nexus:'+self.registration.scope+':';
-const CACHE=CACHE_PREFIX+'v0161';
+const CACHE=CACHE_PREFIX+'v0161-r2';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
-  './storage.js',
+  './storage.js?v=0161',
   './dates.js',
   './months.js',
   './copy.js',
@@ -16,7 +16,7 @@ const ASSETS = [
   './maintenance.js',
   './forecast.js',
   './digits.js',
-  './vault.js',
+  './vault.js?v=0161',
   './app.js',
   './manifest.webmanifest',
   './icon.svg',
